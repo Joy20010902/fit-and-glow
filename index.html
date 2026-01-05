@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fit & Glow | 雙人減脂計畫</title>
+    <link rel="manifest" href="data:application/json;base64,ewogICJnameIjogIkZpdCAmIEdsb3ciLAogICJzaG9ydF9uYW1lIjogIkZpdEdsb3ciLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI0ZCQzJFQlxuIiwKICAidGhlbWVfY29sb3IiOiAiI0E2QzFFRSIsCiAgImljb25zIjogW10KfQ==">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+        :root {
+            --primary-pink: #FF9CFD;
+            --primary-purple: #9489FE;
+            --bg-deep: #FBC2EB;
+            --bg-light: #A6C1EE;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-light) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #4B0082;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 夢幻流體背景 */
+        .liquid-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(255, 156, 253, 0.6) 0%, rgba(148, 137, 254, 0.6) 100%);
+            filter: blur(80px);
+            border-radius: 50%;
+            animation: move 15s infinite alternate ease-in-out;
+        }
+
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; background: rgba(255, 255, 255, 0.4); }
+
+        @keyframes move {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        /* 毛玻璃卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(148, 137, 254, 0.15);
+        }
+
+        /* 3D 發光按鈕 */
+        .glow-btn {
+            background: linear-gradient(135deg, #FF9CFD 0%, #9489FE 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 156, 253, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .glow-btn:active { transform: scale(0.96); }
+
+        .tab-btn { transition: 0.3s; opacity: 0.5; font-weight: 500; }
+        .tab-btn.active { opacity: 1; color: #7B68EE; border-bottom: 3px solid #FF9CFD; }
+
+        .glow-text {
+            color: #FFF;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 2px rgba(148, 137, 254, 0.5);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Login User Avatar */
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 3px solid white;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .user-avatar:hover {
+            transform: scale(1.1);
+            background: white;
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+        
+        input, select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 10px;
+            outline: none;
+            color: #4B0082;
+            font-weight: bold;
+        }
+        input::placeholder { color: rgba(75, 0, 130, 0.4); }
+
+        /* Chat Styles */
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+        .msg-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            position: relative;
+        }
+        .msg-ai {
+            background: rgba(255, 255, 255, 0.8);
+            color: #4B0082;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        .msg-user {
+            background: #9489FE;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+            margin-left: auto;
+        }
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #4B0082;
+            border-radius: 50%;
+            animation: typing 1s infinite;
+            margin: 0 2px;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        /* --- 吉祥物樣式 (Crystal Baby) --- */
+        .mascot-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            cursor: pointer;
+        }
+        .crystal-baby {
+            width: 100%;
+            height: 100%;
+            border-radius: 45% 55% 50% 50% / 50% 55% 45% 50%; /* 有機形狀 */
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(166, 193, 238, 0.8), rgba(148, 137, 254, 0.8));
+            box-shadow: 0 0 15px rgba(255,255,255,0.6), inset 0 0 10px rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+        }
+        .crystal-baby::after {
+            /* 光澤感 */
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 15%;
+            width: 25%;
+            height: 25%;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+        .speech-bubble {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #9489FE;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px 5px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        /* 吉祥物動畫狀態 */
+        .mascot-happy .crystal-baby {
+            transform: scale(1.2) rotate(10deg);
+            background: radial-gradient(circle at 30% 30%, #fff, #ffcfef, #FF9CFD);
+            box-shadow: 0 0 25px rgba(255, 156, 253, 0.8);
+        }
+        .mascot-happy .speech-bubble {
+            opacity: 1;
+            top: -50px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body class="p-5 pb-24">
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- 登入頁面 -->
+    <div id="login-screen" class="min-h-[80vh] flex flex-col items-center justify-center relative z-20">
+        <h1 class="text-5xl font-black glow-text italic tracking-wider mb-2">Fit & Glow</h1>
+        <p class="text-white/80 font-medium mb-12">雙人專屬減脂計畫</p>
+
+        <div class="glass-card p-8 w-full max-w-sm text-center">
+            <h2 class="text-xl font-bold text-purple-800 mb-8">請問妳是？</h2>
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center gap-3" onclick="login('Joy')">
+                    <div class="user-avatar bg-pink-200">🐰</div>
+                    <span class="font-bold text-lg text-purple-900">Joy</span>
+                </div>
+                <div class="flex flex-col items-center gap-3" onclick="login('羊')">
+                    <div class="user-avatar bg-blue-200">🐑</div>
+                    <span class="font-bold text-lg text-purple-900">羊</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主應用程式介面 (預設隱藏) -->
+    <div id="app-screen" class="max-w-md mx-auto relative z-10 hidden animate-fade-in">
+        <header class="mb-6 mt-2 flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-black glow-text italic tracking-wider">Fit & Glow</h1>
+                <p id="greeting" class="text-sm font-medium text-white/90 mt-1">Hi, Joy!</p>
+                <div class="text-xs text-white/80 font-mono mt-1 flex items-center gap-2">
+                    <i data-lucide="calendar" size="12"></i> <span id="date-display"></span>
+                    <i data-lucide="clock" size="12" class="ml-1"></i> <span id="time-display"></span>
+                </div>
+            </div>
+            <button onclick="logout()" class="text-xs bg-white/20 px-3 py-1 rounded-full text-white hover:bg-white/40 transition">登出</button>
+        </header>
+
+        <section class="glass-card p-6 mb-6 text-center relative overflow-visible">
+            <!-- 水晶寶寶吉祥物 -->
+            <div id="mascot" class="mascot-container">
+                <div class="speech-bubble" id="mascot-msg">咕嚕咕嚕～好喝！</div>
+                <div class="crystal-baby" id="mascot-face">
+                    (•‿•)
+                </div>
+            </div>
+
+            <div class="flex justify-between items-end mb-4">
+                <h2 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="droplet" class="text-blue-400"></i> 飲水補給
+                </h2>
+                <span class="text-xl font-black text-purple-700" id="water-count">0 / 2000 <small class="text-xs">cc</small></span>
+            </div>
+            <div class="w-full bg-white/30 h-4 rounded-full mb-6 overflow-hidden">
+                <div id="water-bar" class="h-full bg-gradient-to-r from-pink-300 to-purple-500 transition-all duration-700" style="width: 0%"></div>
+            </div>
+            <button onclick="addWater()" class="glow-btn w-full py-4 rounded-2xl font-bold text-lg tracking-widest relative overflow-hidden group">
+                <span class="relative z-10">補充 250cc</span>
+                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+            </button>
+        </section>
+
+        <nav class="flex justify-around mb-6 relative z-20">
+            <button onclick="switchTab('diet')" id="tab-diet" class="tab-btn pb-2 active">今日菜單</button>
+            <button onclick="switchTab('workout')" id="tab-workout" class="tab-btn pb-2">居家運動</button>
+            <button onclick="switchTab('consultant')" id="tab-consultant" class="tab-btn pb-2">AI 顧問</button>
+        </nav>
+
+        <!-- 飲食分頁 -->
+        <div id="content-diet" class="space-y-4 tab-content">
+            <div class="glass-card p-5">
+                <h3 class="font-bold mb-2 flex items-center gap-2 text-purple-700"><i data-lucide="sparkles" size="18"></i> 時段專屬提醒</h3>
+                <p id="life-tip" class="text-sm text-gray-700 leading-relaxed font-medium bg-white/40 p-3 rounded-lg border border-white/40">
+                    載入中...
+                </p>
+            </div>
+
+            <div class="glass-card p-5">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="utensils" size="18"></i> <span id="diet-title">今日飲食計畫</span></h3>
+                <div class="space-y-3" id="diet-list">
+                    <!-- 動態生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 運動分頁 -->
+        <div id="content-workout" class="hidden space-y-4 tab-content">
+            <div class="glass-card p-5">
+                <h3 class="font-bold mb-4"><i data-lucide="dumbbell" size="18" class="inline mr-1"></i> <span id="workout-title">今日運動菜單</span></h3>
+                <div class="space-y-4" id="workout-list">
+                     <!-- 動態生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 顧問 Chat 分頁 -->
+        <div id="content-consultant" class="hidden tab-content h-[600px] flex flex-col">
+            <div class="glass-card flex-1 flex flex-col overflow-hidden p-0">
+                <div class="bg-white/20 p-3 border-b border-white/30 flex justify-between items-center">
+                    <span class="font-bold flex items-center gap-2"><i data-lucide="bot" size="18"></i> 專屬教練</span>
+                    <button onclick="toggleProfileForm()" class="text-xs bg-purple-500/20 px-2 py-1 rounded text-purple-800">修改數值</button>
+                </div>
+
+                <!-- 隱藏的數值表單 -->
+                <div id="profile-form" class="hidden bg-white/40 p-4 border-b border-white/30 animate-fade-in">
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                         <input type="number" id="input-height" placeholder="身高 cm" class="text-sm p-2">
+                         <input type="number" id="input-age" placeholder="年齡" class="text-sm p-2">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input type="number" id="input-weight" placeholder="體重 kg" class="text-sm p-2">
+                        <select id="input-activity" class="text-sm p-2">
+                            <option value="1.2">久坐</option>
+                            <option value="1.375">輕度運動</option>
+                            <option value="1.55">中度運動</option>
+                        </select>
+                    </div>
+                    <button onclick="initialGenerate()" class="w-full bg-purple-500 text-white rounded py-2 text-sm">重新計算 TDEE 並生成</button>
+                </div>
+
+                <!-- 聊天區域 -->
+                <div id="chat-history" class="chat-container flex flex-col p-4 flex-1">
+                    <!-- 訊息將插入於此 -->
+                </div>
+
+                <!-- 輸入區域 -->
+                <div class="p-3 bg-white/30 flex gap-2">
+                    <input type="text" id="chat-input" placeholder="回報飲食、身體狀況..." class="flex-1 bg-white/60" onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()" class="bg-purple-600 text-white p-2 rounded-xl"><i data-lucide="send" size="20"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 體重分頁 -->
+        <div id="content-stats" class="hidden space-y-4 tab-content">
+            <div class="glass-card p-5">
+                <p class="text-center text-sm font-medium mb-4">輸入今日體重 (kg)</p>
+                <div class="flex gap-2">
+                    <input type="number" id="stats-weight-input" placeholder="00.0" step="0.1" class="flex-1 text-center text-xl font-bold bg-white/40">
+                    <button onclick="saveWeight()" class="glow-btn px-6 py-2 rounded-xl font-bold">儲存</button>
+                </div>
+                <div id="weight-list" class="mt-6 space-y-2">
+                    <!-- Javascript 將在此處插入數據 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部導航欄 -->
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] glass-card flex justify-around py-4 z-50">
+            <button class="hover:scale-110 transition flex flex-col items-center gap-1" onclick="switchTab('diet')">
+                <i data-lucide="utensils" size="20" class="text-pink-500"></i>
+            </button>
+            <button class="hover:scale-110 transition flex flex-col items-center gap-1" onclick="switchTab('workout')">
+                <i data-lucide="dumbbell" size="20" class="text-purple-600"></i>
+            </button>
+            <button class="hover:scale-110 transition flex flex-col items-center gap-1" onclick="switchTab('consultant')">
+                <i data-lucide="bot" size="20" class="text-indigo-500"></i>
+            </button>
+            <button class="hover:scale-110 transition flex flex-col items-center gap-1" onclick="switchTab('stats')">
+                <i data-lucide="line-chart" size="20" class="text-blue-500"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- 全域變數 ---
+        let currentUser = null;
+        let water = 0;
+        let weights = [];
+        let checklistState = {}; 
+        let chatMessages = [];
+        let timerInterval = null;
+        
+        // 預設計畫
+        const defaultPlans = {
+            'Joy': {
+                quote: '「Joy，堅持就是妳最美的樣子。」',
+                diet: [
+                    { id: 'd1', title: '午餐：均衡飲食', desc: '飯量正常，多吃蔬菜' },
+                    { id: 'd2', title: '晚餐：清淡為主', desc: '避免油炸與高糖' }
+                ],
+                workout: [
+                    { title: '深蹲', desc: '15下 x 3組' }
+                ],
+                tip: '多喝水是變美的關鍵！'
+            },
+            '羊': {
+                quote: '「羊，每一次流汗都是為了更好的自己。」',
+                diet: [
+                    { id: 'd1', title: '午餐：補充蛋白質', desc: '優先攝取肉類與蛋' },
+                    { id: 'd2', title: '晚餐：少澱粉', desc: '沙拉或水煮料理' }
+                ],
+                workout: [
+                    { title: '棒式', desc: '30秒 x 3組' }
+                ],
+                tip: '運動後記得拉筋放鬆喔。'
+            }
+        };
+
+        let currentPlan = null;
+
+        // --- 初始化與登入 ---
+
+        function login(user) {
+            currentUser = user;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            
+            // 台灣時間每日重置檢查
+            checkDailyReset();
+            
+            loadUserData();
+            renderUserInterface();
+            startClock(); // 啟動時鐘
+            
+            if (chatMessages.length === 0) {
+                addAiMessage(`Hi ${user}！我是妳的專屬 AI 顧問。\n妳可以告訴我「今天吃了什麼」或「身體狀況」，我會即時調整妳的計畫！`);
+            } else {
+                renderChat();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            clearInterval(timerInterval); // 停止時鐘
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        // --- 時鐘與生活習慣提醒 ---
+        function startClock() {
+            updateTime(); // 立即執行一次
+            timerInterval = setInterval(updateTime, 60000); // 每分鐘更新
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('time-display').innerText = timeStr;
+            
+            // 根據時間更新生活小習慣
+            const hour = now.getHours();
+            let tipMsg = "";
+            let tipIcon = "🌞";
+
+            if (hour >= 6 && hour < 10) {
+                tipMsg = "早安！喝一杯溫開水喚醒腸胃，幫助代謝啟動！";
+                tipIcon = "🌅";
+            } else if (hour >= 10 && hour < 12) {
+                tipMsg = "工作辛苦了，記得起來走動 5 分鐘，避免久坐水腫喔。";
+                tipIcon = "🧘‍♀️";
+            } else if (hour >= 12 && hour < 14) {
+                tipMsg = "午餐時間：先吃菜、再吃肉、最後吃飯，血糖更穩定！";
+                tipIcon = "🥗";
+            } else if (hour >= 14 && hour < 17) {
+                tipMsg = "下午茶想吃點心？無糖豆漿或一顆蘋果是最好的選擇。";
+                tipIcon = "☕";
+            } else if (hour >= 17 && hour < 20) {
+                tipMsg = "晚餐建議七分飽，盡量避開精緻澱粉，優質蛋白不可少。";
+                tipIcon = "🌙";
+            } else if (hour >= 20 && hour < 23) {
+                tipMsg = "準備休息了嗎？放下手機，做點舒緩伸展幫助入眠。";
+                tipIcon = "🛁";
+            } else {
+                tipMsg = "熬夜是美容大敵！快快去睡美容覺，修復身體機能。";
+                tipIcon = "💤";
+            }
+
+            // 只有當訊息改變時才更新 DOM，避免閃爍
+            const tipEl = document.getElementById('life-tip');
+            if (!tipEl.innerText.includes(tipMsg)) {
+                tipEl.innerHTML = `${tipIcon} ${tipMsg}`;
+            }
+        }
+
+        function checkDailyReset() {
+            const options = { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' };
+            const todayStr = new Intl.DateTimeFormat('zh-TW', options).format(new Date());
+            
+            document.getElementById('date-display').innerText = todayStr;
+
+            const lastDate = localStorage.getItem(`${currentUser}_lastDate`);
+
+            if (lastDate !== todayStr) {
+                console.log("新的一天！重置任務...");
+                localStorage.setItem(`${currentUser}_checklist`, JSON.stringify({}));
+                localStorage.setItem(`${currentUser}_water`, '0');
+                localStorage.setItem(`${currentUser}_lastDate`, todayStr);
+                
+                setTimeout(() => {
+                    addAiMessage(`早安！今天是 ${todayStr}，飲水和任務狀態已重置。新的一天加油！✨`);
+                }, 500);
+            }
+        }
+
+        function loadUserData() {
+            if (!currentUser) return;
+            water = parseInt(localStorage.getItem(`${currentUser}_water`) || '0');
+            weights = JSON.parse(localStorage.getItem(`${currentUser}_weights`) || '[]');
+            checklistState = JSON.parse(localStorage.getItem(`${currentUser}_checklist`) || '{}');
+            chatMessages = JSON.parse(localStorage.getItem(`${currentUser}_chat`) || '[]');
+            
+            const savedPlan = localStorage.getItem(`${currentUser}_plan`);
+            currentPlan = savedPlan ? JSON.parse(savedPlan) : JSON.parse(JSON.stringify(defaultPlans[currentUser]));
+
+            const profile = JSON.parse(localStorage.getItem(`${currentUser}_profile`) || '{}');
+            if(profile.height) document.getElementById('input-height').value = profile.height;
+            if(profile.age) document.getElementById('input-age').value = profile.age;
+            if(profile.weight) document.getElementById('input-weight').value = profile.weight;
+        }
+
+        function renderUserInterface() {
+            document.getElementById('greeting').innerText = currentPlan.quote || `Hi, ${currentUser}`;
+            // 注意：life-tip 現在由 updateTime() 控制，這裡不覆蓋
+
+            const dietContainer = document.getElementById('diet-list');
+            dietContainer.innerHTML = currentPlan.diet.map(item => `
+                <label class="flex items-center p-3 bg-white/20 rounded-xl border border-white/30 cursor-pointer hover:bg-white/30 transition">
+                    <input type="checkbox" class="w-5 h-5 accent-pink-400 mr-3" 
+                           onchange="toggleCheck('${item.id}', this.checked)"
+                           ${checklistState[item.id] ? 'checked' : ''}>
+                    <div class="text-sm">
+                        <p class="font-bold">${item.title}</p>
+                        <p class="opacity-60 text-xs">${item.desc}</p>
+                    </div>
+                </label>
+            `).join('');
+
+            const workoutContainer = document.getElementById('workout-list');
+            workoutContainer.innerHTML = currentPlan.workout.map(item => `
+                <div class="flex justify-between border-b border-white/20 pb-2">
+                    <span>${item.title}</span>
+                    <span class="font-bold text-purple-600">${item.desc}</span>
+                </div>
+            `).join('');
+
+            updateWaterUI();
+            renderWeights();
+        }
+
+        // --- 吉祥物互動 ---
+        function triggerMascotReaction() {
+            const mascot = document.getElementById('mascot');
+            const face = document.getElementById('mascot-face');
+            const msg = document.getElementById('mascot-msg');
+            
+            // 隨機訊息
+            const msgs = ["咕嚕咕嚕～", "好清爽！", "皮膚變好了✨", "水水寶貝開心！", "Ahhh~ Refresh!"];
+            msg.innerText = msgs[Math.floor(Math.random() * msgs.length)];
+
+            // 添加動畫 class
+            mascot.classList.add('mascot-happy');
+            face.innerText = "(>‿<)"; // 變臉
+
+            // 1.5秒後恢復
+            setTimeout(() => {
+                mascot.classList.remove('mascot-happy');
+                face.innerText = "(•‿•)";
+            }, 1500);
+        }
+
+        // --- Chat AI 邏輯 ---
+
+        function toggleProfileForm() {
+            const form = document.getElementById('profile-form');
+            form.classList.toggle('hidden');
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            addUserMessage(msg);
+            input.value = '';
+            showTyping();
+
+            setTimeout(() => {
+                removeTyping();
+                processAiResponse(msg);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function addUserMessage(text) {
+            const msgObj = { role: 'user', text: text, time: new Date().toLocaleTimeString() };
+            chatMessages.push(msgObj);
+            saveChat();
+            appendMessageToDom(msgObj);
+        }
+
+        function addAiMessage(text) {
+            const msgObj = { role: 'ai', text: text, time: new Date().toLocaleTimeString() };
+            chatMessages.push(msgObj);
+            saveChat();
+            appendMessageToDom(msgObj);
+        }
+
+        function appendMessageToDom(msg) {
+            const history = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${msg.role === 'user' ? 'msg-user' : 'msg-ai'}`;
+            div.innerText = msg.text;
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function showTyping() {
+            const history = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.id = 'typing-indicator';
+            div.className = 'msg-bubble msg-ai typing-indicator';
+            div.innerHTML = '<span></span><span></span><span></span>';
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function removeTyping() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function saveChat() {
+            if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
+            localStorage.setItem(`${currentUser}_chat`, JSON.stringify(chatMessages));
+        }
+
+        function renderChat() {
+            const history = document.getElementById('chat-history');
+            history.innerHTML = '';
+            chatMessages.forEach(msg => appendMessageToDom(msg));
+        }
+
+        function processAiResponse(input) {
+            let response = "";
+            const lowerInput = input.toLowerCase();
+            let planUpdated = false;
+
+            if (lowerInput.includes("炸雞") || lowerInput.includes("大餐") || lowerInput.includes("吃太飽")) {
+                response = "收到！偶爾放鬆沒關係。這餐熱量較高，我已幫妳將下一餐調整為輕食，並增加一點運動強度。";
+                currentPlan.diet[currentPlan.diet.length - 1] = { id: `adj_${Date.now()}`, title: '調整餐：輕食平衡', desc: '蔬菜湯或沙拉，不加醬' };
+                currentPlan.workout.push({ title: '額外消耗：開合跳', desc: '50下' });
+                planUpdated = true;
+            } else if (lowerInput.includes("痛") || lowerInput.includes("不舒服") || lowerInput.includes("生理期")) {
+                response = "親愛的，身體最重要！這幾天先暫停高強度運動，換成舒緩瑜珈。";
+                currentPlan.workout = [{ title: '全身伸展', desc: '10 分鐘' }, { title: '嬰兒式放鬆', desc: '1 分鐘 x 3組' }];
+                planUpdated = true;
+            } else if (lowerInput.includes("餓") || lowerInput.includes("點心")) {
+                response = "有點餓了嗎？建議吃一顆蘋果或一小把堅果喔。堅持住！✨";
+            } else if (lowerInput.includes("做完") || lowerInput.includes("完成")) {
+                response = "太棒了！別忘了補充水分，讓肌肉修復喔！💪";
+            } else {
+                response = "收到，我會記下來的。如果需要調整菜單或有任何問題，隨時告訴我喔！";
+            }
+
+            addAiMessage(response);
+            if (planUpdated) {
+                localStorage.setItem(`${currentUser}_plan`, JSON.stringify(currentPlan));
+                renderUserInterface();
+            }
+        }
+
+        function initialGenerate() {
+            const h = parseFloat(document.getElementById('input-height').value);
+            const w = parseFloat(document.getElementById('input-weight').value);
+            const age = parseFloat(document.getElementById('input-age').value);
+            const act = parseFloat(document.getElementById('input-activity').value);
+
+            if (!h || !w || !age) {
+                addAiMessage("請填寫完整數值喔！");
+                return;
+            }
+
+            const bmr = Math.round(10 * w + 6.25 * h - 5 * age - 161);
+            const tdee = Math.round(bmr * act);
+            const targetCal = tdee - 300;
+
+            let newDiet = [], newWorkout = [];
+            if (targetCal < 1400) {
+                 newDiet = [{ id: 'g1', title: '早餐：水煮蛋+豆漿', desc: '補充蛋白' }, { id: 'g2', title: '午餐：大量蔬菜+雞胸', desc: '低卡飽足' }, { id: 'g3', title: '晚餐：豆腐海帶湯', desc: '無澱粉' }];
+                newWorkout = [{ title: '快走', desc: '30分鐘' }, { title: '深蹲', desc: '20下' }];
+            } else {
+                 newDiet = [{ id: 'g1', title: '午餐：211餐盤', desc: '比例 2:1:1' }, { id: 'g2', title: '點心：水果', desc: '蘋果' }, { id: 'g3', title: '晚餐：七分飽', desc: '少精緻澱粉' }];
+                newWorkout = [{ title: 'HIIT', desc: '20分鐘' }, { title: '核心訓練', desc: '15分鐘' }];
+            }
+
+            currentPlan.diet = newDiet;
+            currentPlan.workout = newWorkout;
+            currentPlan.quote = `TDEE: ${tdee}，目標: ${targetCal}卡`;
+            
+            localStorage.setItem(`${currentUser}_plan`, JSON.stringify(currentPlan));
+            localStorage.setItem(`${currentUser}_profile`, JSON.stringify({ height: h, weight: w, age: age, activity: act }));
+            
+            toggleProfileForm();
+            addAiMessage(`已更新計畫！建議每日攝取 ${targetCal} 大卡。`);
+            renderUserInterface();
+        }
+
+        // --- 通用功能 ---
+        function toggleCheck(id, isChecked) {
+            checklistState[id] = isChecked;
+            localStorage.setItem(`${currentUser}_checklist`, JSON.stringify(checklistState));
+        }
+
+        function updateWaterUI() {
+            document.getElementById('water-count').innerHTML = `${water} / 2000 <small class="text-xs">cc</small>`;
+            document.getElementById('water-bar').style.width = `${Math.min((water / 2000) * 100, 100)}%`;
+            localStorage.setItem(`${currentUser}_water`, water);
+        }
+
+        function addWater() {
+            water += 250;
+            updateWaterUI();
+            triggerMascotReaction(); // 觸發吉祥物反應
+        }
+
+        function switchTab(tab) {
+             ['diet', 'workout', 'consultant', 'stats'].forEach(t => {
+                const content = document.getElementById(`content-${t}`);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (content) content.classList.add('hidden');
+                if (tabBtn) tabBtn.classList.remove('active');
+            });
+            const targetContent = document.getElementById(`content-${tab}`);
+            const targetTab = document.getElementById(`tab-${tab}`);
+            if (targetContent) targetContent.classList.remove('hidden');
+            if (targetTab) targetTab.classList.add('active');
+            if(tab === 'stats') renderWeights();
+        }
+
+        function saveWeight() {
+            const input = document.getElementById('stats-weight-input');
+            const val = input.value;
+            if (!val) return;
+            const record = { date: new Date().toLocaleDateString(), weight: parseFloat(val).toFixed(1) };
+            weights.unshift(record);
+            localStorage.setItem(`${currentUser}_weights`, JSON.stringify(weights.slice(0, 10)));
+            input.value = '';
+            renderWeights();
+        }
+
+        function renderWeights() {
+            const list = document.getElementById('weight-list');
+            if (weights.length === 0) {
+                list.innerHTML = `<div class="text-center text-sm opacity-50 py-4">尚無紀錄</div>`;
+                return;
+            }
+            list.innerHTML = weights.map(w => `
+                <div class="flex justify-between items-center p-3 bg-white/30 rounded-lg text-sm mb-2 animate-fade-in">
+                    <span class="opacity-70 font-medium">${w.date}</span>
+                    <span class="font-bold text-purple-700 text-lg">${w.weight} <small class="text-xs">kg</small></span>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
